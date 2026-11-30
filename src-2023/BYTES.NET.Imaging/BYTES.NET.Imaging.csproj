@@ -2,13 +2,14 @@
 
 	<PropertyGroup>
 		<!-- enable multi-targetting; see also 'https://www.cafe-encounter.net/p2312/multi-targetting-net-framework-and-net-core-in-a-single-project' -->
-		<TargetFrameworks>net48;net6.0;net6.0-windows;net8.0;net8.0-windows;net10.0;net10.0-windows</TargetFrameworks>
+		<TargetFrameworks>net48;net6.0-windows;net8.0-windows;net10.0-windows</TargetFrameworks>
 		<!-- set language version; see also 'https://stackoverflow.com/questions/61434436/how-to-change-c-sharp-language-version-for-all-of-the-projects-in-my-solution-in' -->
 		<LangVersion>latest</LangVersion>
 		<!-- disable 'global using'; see also 'https://stackoverflow.com/questions/68782558/c-sharp-10-disable-global-using' -->
 		<ImplicitUsings>disable</ImplicitUsings>
 		<Nullable>enable</Nullable>
-
+		<UseWPF>true</UseWPF>
+		
 		<!-- add the metadata required for nuget packaging (see also 'https://kaylumah.nl/2021/03/27/set-nuget-metadata-via-msbuild.html') -->
 		<Description>A generic framework for rapid prototyping and software development</Description>
 		<!-- <PackageReadmeFile>README.MD</PackageReadmeFile> -->
@@ -48,9 +49,16 @@
 			<HintPath>C:\Program Files (x86)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.8\PresentationFramework.dll</HintPath>
 		</Reference>
 		<Reference Include="System.Workflow.ComponentModel" />
+		<Reference Include="System.Xaml" />
 		<Reference Include="WindowsBase">
 			<HintPath>C:\Program Files (x86)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.8\WindowsBase.dll</HintPath>
 		</Reference>
+	</ItemGroup>
+	<ItemGroup>
+	  <PackageReference Include="System.Drawing.Common" Version="11.0.0" />
+	</ItemGroup>
+	<ItemGroup>
+	  <ProjectReference Include="..\BYTES.NET.Math\BYTES.NET.Math.csproj" />
 	</ItemGroup>
 
 	<!-- define constants for framework differentiation; see also 'https://weblog.west-wind.com/posts/2017/jun/22/multitargeting-and-porting-a-net-library-to-net-core-20'-->
