@@ -10,6 +10,9 @@ using BYTES.NET.Imaging.API;
 
 namespace BYTES.NET.Imaging
 {
+    /// <summary>
+    /// class storing a graylevel image as a matrix
+    /// </summary>
     public class GraylevelImage: IImage
     {
         #region private properties
@@ -34,7 +37,6 @@ namespace BYTES.NET.Imaging
         public MatrixStatistics<int> Statistics { get => _pxStatistics; }
 
         public int Width { get => _pxStatistics.xLength; }
-
         public int Height { get => _pxStatistics.yLength; }
 
         #endregion
@@ -65,8 +67,9 @@ namespace BYTES.NET.Imaging
             for (int col = 0; col <= width - 1; col += 1)
             {
                 for (int row = 0; row <= height - 1; row += 1)
-
+                {
                     pxValues[col, row] = values[col * height + row];
+                }                   
             }
 
             _pxValues = pxValues;
@@ -115,8 +118,9 @@ namespace BYTES.NET.Imaging
             for (int col = 0; col <= 16; col += 1)
             {
                 for (int row = 0; row <= 16; row += 1)
-
-                    values[col, row] = col * row;
+                {
+                   values[col, row] = col * row;
+                }
             }
 
             return new GraylevelImage(values);
@@ -133,8 +137,9 @@ namespace BYTES.NET.Imaging
             for (int col = 0; col <= 255; col += 1)
             {
                 for (int row = 0; row <= 255; row += 1)
-
+                {
                     values[col, row] = col * row;
+                }
             }
 
             return new GraylevelImage(values);
@@ -150,7 +155,6 @@ namespace BYTES.NET.Imaging
             PixelFormat imgFormat = PixelFormats.Gray8;
 
             int stride = this.Statistics.xLength + (this.Statistics.xLength) % 4;
-
             byte[] bits = new byte[this.Height * stride - 1];
 
             for (int col = 0; col <= this.Width - 1; col += 1)
@@ -160,22 +164,22 @@ namespace BYTES.NET.Imaging
                     switch (this.Statistics.Maximum)
                     {
                         case object _ when this.Statistics.Maximum <= 1:
-                            {
-                                bits[col + row * stride] = System.Convert.ToByte(Values[col, row] * 255);
-                                break;
-                            }
+                        {
+                            bits[col + row * stride] = System.Convert.ToByte(Values[col, row] * 255);
+                            break;
+                        }
 
                         case object _ when 2 <= this.Statistics.Maximum && this.Statistics.Maximum <= 255:
-                            {
-                                bits[col + row * stride] = System.Convert.ToByte(Values[col, row]);
-                                break;
-                            }
+                        {
+                            bits[col + row * stride] = System.Convert.ToByte(Values[col, row]);
+                            break;
+                        }
 
                         case object _ when this.Statistics.Maximum > 255:
-                            {
-                                bits[col + row * stride] = System.Convert.ToByte((Values[col, row] - this.Statistics.Minimum) / (double)(this.Statistics.Maximum - this.Statistics.Minimum) * 255); // add the scaled value
-                                break;
-                            }
+                        {
+                            bits[col + row * stride] = System.Convert.ToByte((Values[col, row] - this.Statistics.Minimum) / (double)(this.Statistics.Maximum - this.Statistics.Minimum) * 255); // add the scaled value
+                            break;
+                        }
                     }
                 }
             }

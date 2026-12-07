@@ -2,7 +2,7 @@
 
 	<PropertyGroup>
 		<!-- enable multi-targetting; see also 'https://www.cafe-encounter.net/p2312/multi-targetting-net-framework-and-net-core-in-a-single-project' -->
-		<TargetFrameworks>net48;net6.0;net6.0-windows;net8.0;net8.0-windows;net10.0;net10.0-windows</TargetFrameworks>
+		<TargetFrameworks>net48;net6.0-windows;net8.0-windows;net10.0-windows</TargetFrameworks>
 		<!-- set language version; see also 'https://stackoverflow.com/questions/61434436/how-to-change-c-sharp-language-version-for-all-of-the-projects-in-my-solution-in' -->
 		<LangVersion>latest</LangVersion>
 		<!-- disable 'global using'; see also 'https://stackoverflow.com/questions/68782558/c-sharp-10-disable-global-using' -->
@@ -10,6 +10,8 @@
 		<Nullable>enable</Nullable>
 		<IsPackable>false</IsPackable>
 		<IsTestProject>true</IsTestProject>
+		<UseWPF>true</UseWPF>
+		 <UseWindowsForms>true</UseWindowsForms>		
 
 		<!-- add the metadata required for nuget packaging (see also 'https://kaylumah.nl/2021/03/27/set-nuget-metadata-via-msbuild.html') -->
 		<Description>A generic framework for rapid prototyping and software development</Description>
@@ -27,7 +29,7 @@
 
 		<!--<PackageLicenseFile>meta\License.txt</PackageLicenseFile>-->
 		<PackageLicenseUrl>https://bytes-dotnet.readme.io/docs/public-license</PackageLicenseUrl>
-		<PackageIcon>meta\Icon.png</PackageIcon>
+		<!--<PackageIcon>meta\Icon.png</PackageIcon>-->
 
 		<!-- trigger package creation -->
 		<GeneratePackageOnBuild>True</GeneratePackageOnBuild>
@@ -46,12 +48,28 @@
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 	</ItemGroup>
+
+	<ItemGroup Condition="'$(TargetFramework)' == 'net6.0-windows'">
+		<PackageReference Include="System.Drawing.Common" Version="6.0.0" />
+	</ItemGroup>
+	<ItemGroup Condition="'$(TargetFramework)' == 'net8.0-windows'">
+		<PackageReference Include="System.Drawing.Common" Version="8.0.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <ProjectReference Include="..\BYTES.NET.Imaging\BYTES.NET.Imaging.csproj" />
+	  <ProjectReference Include="..\BYTES.NET.Math\BYTES.NET.Math.csproj" />
+	</ItemGroup>
 	
 	<!-- add external resources/ files (for the NuGet package); see also 'https://docs.microsoft.com/de-de/nuget/reference/msbuild-targets') -->
-	<ItemGroup>
+	<!--<ItemGroup>
 		<None Include="..\..\Resources\License.txt" Pack="true" PackagePath="\meta\" />
 		<None Include="..\..\Resources\Icon.png" Pack="true" PackagePath="\meta\" />
 	</ItemGroup>
+	<ItemGroup>
+	  <ProjectReference Include="..\BYTES.NET.Imaging\BYTES.NET.Imaging.csproj" />
+	  <ProjectReference Include="..\BYTES.NET.Math\BYTES.NET.Math.csproj" />
+	</ItemGroup>-->
 
 	<ItemGroup>
 		<Reference Include="PresentationCore">
@@ -66,29 +84,26 @@
 		</Reference>
 	</ItemGroup>
 
+	<ItemGroup>
+	  <None Update="grayscale.jpg">
+	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  </None>
+	  <None Update="RGB.jpg">
+	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  </None>
+	</ItemGroup>
+
 	<!-- define constants for framework differentiation; see also 'https://weblog.west-wind.com/posts/2017/jun/22/multitargeting-and-porting-a-net-library-to-net-core-20'-->
 	<PropertyGroup Condition=" '$(TargetFramework)' == 'net48'">
 		<DefineConstants>NET48;NETFULL</DefineConstants>
-	</PropertyGroup>
-
-	<PropertyGroup Condition=" '$(TargetFramework)' == 'net6.0'">
-		<DefineConstants>NET60;NETCORE</DefineConstants>
 	</PropertyGroup>
 
 	<PropertyGroup Condition=" '$(TargetFramework)' == 'net6.0-windows'">
 		<DefineConstants>WINDOWS;NET60;NETCORE</DefineConstants>
 	</PropertyGroup>
 
-	<PropertyGroup Condition=" '$(TargetFramework)' == 'net8.0'">
-		<DefineConstants>NET80;NETCORE</DefineConstants>
-	</PropertyGroup>
-
 	<PropertyGroup Condition=" '$(TargetFramework)' == 'net8.0-windows'">
 		<DefineConstants>WINDOWS;NET80;NETCORE</DefineConstants>
-	</PropertyGroup>
-
-	<PropertyGroup Condition=" '$(TargetFramework)' == 'net10.0'">
-		<DefineConstants>NET100;NETCORE</DefineConstants>
 	</PropertyGroup>
 
 	<PropertyGroup Condition=" '$(TargetFramework)' == 'net10.0-windows'">

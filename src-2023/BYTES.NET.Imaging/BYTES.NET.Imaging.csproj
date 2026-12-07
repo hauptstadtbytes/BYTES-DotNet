@@ -9,6 +9,7 @@
 		<ImplicitUsings>disable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<UseWPF>true</UseWPF>
+		<UseWindowsForms>true</UseWindowsForms>
 		
 		<!-- add the metadata required for nuget packaging (see also 'https://kaylumah.nl/2021/03/27/set-nuget-metadata-via-msbuild.html') -->
 		<Description>A generic framework for rapid prototyping and software development</Description>
@@ -26,7 +27,7 @@
 
 		<!--<PackageLicenseFile>meta\License.txt</PackageLicenseFile>-->
 		<PackageLicenseUrl>https://bytes-dotnet.readme.io/docs/public-license</PackageLicenseUrl>
-		<PackageIcon>meta\Icon.png</PackageIcon>
+		<!--<PackageIcon>meta\Icon.png</PackageIcon>-->
 
 		<!-- trigger package creation -->
 		<GeneratePackageOnBuild>True</GeneratePackageOnBuild>
@@ -36,11 +37,18 @@
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 	</PropertyGroup>
 
+	<ItemGroup Condition="'$(TargetFramework)' == 'net6.0-windows'">
+		<PackageReference Include="System.Drawing.Common" Version="6.0.0" />
+	</ItemGroup>
+	<ItemGroup Condition="'$(TargetFramework)' == 'net8.0-windows'">
+		<PackageReference Include="System.Drawing.Common" Version="8.0.0" />
+	</ItemGroup>
+
 	<!-- add external resources/ files (for the NuGet package); see also 'https://docs.microsoft.com/de-de/nuget/reference/msbuild-targets') -->
-	<ItemGroup>
+	<!--<ItemGroup>
 		<None Include="..\..\Resources\License.txt" Pack="true" PackagePath="\meta\" />
 		<None Include="..\..\Resources\Icon.png" Pack="true" PackagePath="\meta\" />
-	</ItemGroup>
+	</ItemGroup>-->
 	<ItemGroup>
 		<Reference Include="PresentationCore">
 			<HintPath>C:\Program Files (x86)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.8\PresentationCore.dll</HintPath>
@@ -55,9 +63,6 @@
 		</Reference>
 	</ItemGroup>
 	<ItemGroup>
-	  <PackageReference Include="System.Drawing.Common" Version="11.0.0" />
-	</ItemGroup>
-	<ItemGroup>
 	  <ProjectReference Include="..\BYTES.NET.Math\BYTES.NET.Math.csproj" />
 	</ItemGroup>
 
@@ -66,20 +71,16 @@
 		<DefineConstants>NET48;NETFULL</DefineConstants>
 	</PropertyGroup>
 
-	<PropertyGroup Condition=" '$(TargetFramework)' == 'net6.0'">
-		<DefineConstants>NET60;NETCORE</DefineConstants>
-	</PropertyGroup>
-
 	<PropertyGroup Condition=" '$(TargetFramework)' == 'net6.0-windows'">
 		<DefineConstants>WINDOWS;NET60;NETCORE</DefineConstants>
 	</PropertyGroup>
-
-	<PropertyGroup Condition=" '$(TargetFramework)' == 'net8.0'">
-		<DefineConstants>NET80;NETCORE</DefineConstants>
-	</PropertyGroup>
-
+	
 	<PropertyGroup Condition=" '$(TargetFramework)' == 'net8.0-windows'">
 		<DefineConstants>WINDOWS;NET80;NETCORE</DefineConstants>
+	</PropertyGroup>
+
+	<PropertyGroup Condition=" '$(TargetFramework)' == 'net10.0-windows'">
+		<DefineConstants>WINDOWS;NET100;NETCORE</DefineConstants>
 	</PropertyGroup>
 
 	<!-- publish NuGet package automatically to github (for release versions only, using the source from 'NuGet.config' file in the solution level directory -->

@@ -7,6 +7,9 @@ using System.Windows.Media.Imaging;
 
 namespace BYTES.NET.Imaging.API
 {
+    /// <summary>
+    /// base image interface
+    /// </summary>
     public interface IImage
     {
         /// <summary>

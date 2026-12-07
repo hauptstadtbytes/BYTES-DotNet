@@ -13,7 +13,7 @@ namespace BYTES.NET.Imaging
     /// <summary>
     /// class containing various methods to convert image classes 
     /// </summary>
-    public class Helper
+    public class Helpers
     {
 
         #region public methods
@@ -73,10 +73,9 @@ namespace BYTES.NET.Imaging
             try
             {
                 BitmapImage outputValue = new BitmapImage();
-
                 MemoryStream memStream = new MemoryStream(srcData);
-
                 BitmapImage withBlock = outputValue;
+
                 withBlock.BeginInit();
                 withBlock.StreamSource = memStream;
                 withBlock.EndInit();
@@ -149,7 +148,6 @@ namespace BYTES.NET.Imaging
             try
             {
                 MemoryStream memStream = new MemoryStream(srcData);
-
                 Image outputValue = Image.FromStream(memStream);
 
                 return outputValue;
@@ -159,8 +157,6 @@ namespace BYTES.NET.Imaging
                 return null;
             }
         }
-
-
 
         /// <summary>
         /// method for converting 'BitmapImage' to 'System.Drawing.Bitmap'
@@ -174,8 +170,8 @@ namespace BYTES.NET.Imaging
             {
                 MemoryStream memStream = new MemoryStream();
                 BitmapEncoder imgEncoder = new PngBitmapEncoder();
-
                 BitmapEncoder withBlock = imgEncoder;
+
                 withBlock.Frames.Add(BitmapFrame.Create(srcData));
                 withBlock.Save(memStream);
 
@@ -200,7 +196,6 @@ namespace BYTES.NET.Imaging
             try
             {
                 BitmapImage outputValue = new BitmapImage();
-
                 MemoryStream stream = new MemoryStream();
 
                 srcData.Save(stream, System.Drawing.Imaging.ImageFormat.Png);
@@ -246,25 +241,26 @@ namespace BYTES.NET.Imaging
         {
             try
             {
-                Bitmap outputValue;
-
-                using (var outStream = new MemoryStream())
+                using (MemoryStream outStream = new MemoryStream())
                 {
                     BitmapEncoder enc = new BmpBitmapEncoder();
+
                     enc.Frames.Add(BitmapFrame.Create(srcData));
                     enc.Save(outStream);
+                    outStream.Position = 0;
 
-                    outputValue = new Bitmap(outStream);
+                    using (Bitmap temp = new Bitmap(outStream))
+                    {
+                        return new Bitmap(temp);
+                    }
                 }
-
-                return outputValue;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return null;
             }
         }
 
-#endregion
+        #endregion
     }
 }

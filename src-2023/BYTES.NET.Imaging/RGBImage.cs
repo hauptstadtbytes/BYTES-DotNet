@@ -10,6 +10,9 @@ using System.Windows.Media.Imaging;
 
 namespace BYTES.NET.Imaging
 {
+    /// <summary>
+    /// class storing a RGB image as a collectiong of GrayscaleImages
+    /// </summary>
     public class RGBImage: IImage
     {
 
@@ -75,21 +78,22 @@ namespace BYTES.NET.Imaging
             {
                 numPaddingBytes = stride % 4;
                 if ((stride % 4) == 0)
+                {
                     break;
-
+                }
+                    
                 stride += 1;
                 numPaddingBytes += 1;
             }
 
             byte[] bits = new byte[(stride - numPaddingBytes) * Height - 1 + 1];
 
-            for (var col = 0; col <= width - 1; col++)
+            for (int col = 0; col <= width - 1; col++)
             {
-                for (var row = 0; row <= Height - 1; row++)
+                for (int row = 0; row <= Height - 1; row++)
                 {
                     int pos = row * (stride - numPaddingBytes) + col * 3;
 
-                    // test if this creates errors (30.11)
                     bits[pos] = (byte) redValues[col, row];
                     bits[pos + 1] = (byte) greenValues[col, row];
                     bits[pos + 2] = (byte) blueValues[col, row];
