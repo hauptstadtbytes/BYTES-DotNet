@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace BYTES.NET.Math.Statistics
 {
-    public class MatrixStatistics<TValue> : MatrixData<TValue>
+    public class MatrixDataExtension<TValue> : MatrixData<TValue>
     {
         #region private properties
 
@@ -33,7 +33,7 @@ namespace BYTES.NET.Math.Statistics
         /// default new instance method
         /// </summary>
         /// <param name="values"></param>
-        public MatrixStatistics(TValue[,] values) : base(values)
+        public MatrixDataExtension(TValue[,] values) : base(values)
         {
             UpdateStatistics();
         }
@@ -43,7 +43,7 @@ namespace BYTES.NET.Math.Statistics
         /// </summary>
         /// <param name="xLength"></param>
         /// <param name="yLength"></param>
-        public MatrixStatistics(int xLength, int yLength): base(xLength, yLength)
+        public MatrixDataExtension(int xLength, int yLength): base(xLength, yLength)
         {
             UpdateStatistics();
         }
