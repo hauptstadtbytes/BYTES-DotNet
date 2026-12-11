@@ -7,7 +7,7 @@ using System.Linq;
 namespace BYTES.NET.Math.Tests;
 
 [TestClass]
-public class TestMatrixStatistics
+public class TestMatrixDataExtension
 {
     [TestMethod]
     public void GetMatrixStatistics()

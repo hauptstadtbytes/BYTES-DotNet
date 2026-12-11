@@ -65,6 +65,9 @@
 	<ItemGroup>
 	  <ProjectReference Include="..\BYTES.NET.Math\BYTES.NET.Math.csproj" />
 	</ItemGroup>
+	<ItemGroup>
+	  <Folder Include="Helpers\" />
+	</ItemGroup>
 
 	<!-- define constants for framework differentiation; see also 'https://weblog.west-wind.com/posts/2017/jun/22/multitargeting-and-porting-a-net-library-to-net-core-20'-->
 	<PropertyGroup Condition=" '$(TargetFramework)' == 'net48'">
