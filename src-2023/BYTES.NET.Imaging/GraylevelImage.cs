@@ -19,7 +19,7 @@ namespace BYTES.NET.Imaging
 
         private string _name = Guid.NewGuid().ToString();
         private int[,] _pxValues = null;
-        private MatrixStatistics<int> _pxStatistics = null;
+        private MatrixDataExtension<int> _pxStatistics = null;
 
         #endregion
 
@@ -34,7 +34,7 @@ namespace BYTES.NET.Imaging
 
         public int[,] Values { get => _pxValues; }
 
-        public MatrixStatistics<int> Statistics { get => _pxStatistics; }
+        public MatrixDataExtension<int> Statistics { get => _pxStatistics; }
 
         public int Width { get => _pxStatistics.xLength; }
         public int Height { get => _pxStatistics.yLength; }
@@ -51,7 +51,7 @@ namespace BYTES.NET.Imaging
         public GraylevelImage(int[,] px)
         {
             _pxValues = px;
-            _pxStatistics = new MatrixStatistics<int>(_pxValues);
+            _pxStatistics = new MatrixDataExtension<int>(_pxValues);
         }
 
         /// <summary>
@@ -73,7 +73,7 @@ namespace BYTES.NET.Imaging
             }
 
             _pxValues = pxValues;
-            _pxStatistics = new MatrixStatistics<int>(_pxValues);
+            _pxStatistics = new MatrixDataExtension<int>(_pxValues);
         }
 
         #endregion

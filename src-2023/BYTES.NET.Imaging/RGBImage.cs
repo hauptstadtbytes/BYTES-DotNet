@@ -15,7 +15,6 @@ namespace BYTES.NET.Imaging
     /// </summary>
     public class RGBImage: IImage
     {
-
         #region private properties
 
         private string _name = Guid.NewGuid().ToString();

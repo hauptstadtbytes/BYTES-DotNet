@@ -80,6 +80,7 @@ public class TestParser
         GraylevelImage red = (GraylevelImage)result[0];
         GraylevelImage green = (GraylevelImage)result[1];
         GraylevelImage blue = (GraylevelImage)result[2];
+        RGBImage rgb = (RGBImage)result[3];
 
         Assert.AreEqual("The red channel", red.Name);
         Assert.AreEqual("The green channel", green.Name);
