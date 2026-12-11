@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BYTES.NET.Imaging\BYTES.NET.Imaging.csproj" />
+    <ProjectReference Include="..\BYTES.NET.WPF\BYTES.NET.WPF.csproj" />
+  </ItemGroup>
+
+</Project>
