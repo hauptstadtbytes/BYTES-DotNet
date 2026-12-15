@@ -1,4 +1,5 @@
-﻿using System;
+﻿using BYTES.NET.Imaging.API;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -8,7 +9,7 @@ using System.Threading.Tasks;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
-namespace BYTES.NET.Imaging.API
+namespace BYTES.NET.Imaging
 {
     /// <summary>
     /// parser class to convert images into Graylevel/ RGBImages
@@ -28,13 +29,13 @@ namespace BYTES.NET.Imaging.API
 
             using (FileStream stream = File.OpenRead(diskPath))
             {
-                BitmapDecoder decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.PreservePixelFormat,
-                    BitmapCacheOption.OnLoad);
+                BitmapDecoder decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
 
                 for (int i = 0; i < decoder.Frames.Count; i++)
                 {
                     BitmapFrame frame = decoder.Frames[i];
                     string suffix = "";
+
                     if(decoder.Frames.Count > 1)
                     {
                         suffix = "(Frame " + i + ")";
@@ -75,13 +76,13 @@ namespace BYTES.NET.Imaging.API
                 return false;
             }
 
-            foreach(System.Windows.Media.Color c in source.Palette.Colors)
-            {
-                if (c.R != c.G || c.G != c.B)
-                {
-                    return false;
-                }
-            }
+            //foreach(System.Windows.Media.Color c in source.Palette.Colors)
+            //{
+            //    if (c.R != c.G || c.G != c.B)
+            //    {
+            //        return false;
+            //    }
+            //}
 
             return true;
         }
@@ -92,10 +93,10 @@ namespace BYTES.NET.Imaging.API
             int height = source.PixelHeight;
             int[,] values = new int[width, height];
 
-            if (source.Format == PixelFormats.Gray16 || source.Format == PixelFormats.Gray32Float
-                || source.Format.BitsPerPixel > 32)
+            if (source.Format == PixelFormats.Gray16 || source.Format == PixelFormats.Gray32Float || source.Format.BitsPerPixel > 32)
             {
                 ushort[] pixels = CopyPixels<ushort>(Convert(source, PixelFormats.Gray16), 1);
+
                 for (int x = 0; x < width; x++)
                 {
                     for (int y = 0; y < height; y++)
@@ -104,9 +105,8 @@ namespace BYTES.NET.Imaging.API
                     }
                 }           
             }
-            else if (source.Palette != null && source.Format != PixelFormats.BlackWhite
-                     && source.Format != PixelFormats.Gray2 && source.Format != PixelFormats.Gray4
-                     && source.Format != PixelFormats.Gray8)
+            else if (source.Palette != null && source.Format != PixelFormats.BlackWhite && source.Format != PixelFormats.Gray2 
+                && source.Format != PixelFormats.Gray4 && source.Format != PixelFormats.Gray8)
             {
                 byte[] pixels = CopyPixels<byte>(Convert(source, PixelFormats.Bgr24), 3);
 
@@ -154,6 +154,7 @@ namespace BYTES.NET.Imaging.API
                     for (int y = 0; y < height; y++)
                     {
                         int index = (y * width + x) * 3;
+
                         redValues[x, y] = pixels[index];
                         greenValues[x, y] = pixels[index + 1];
                         blueValues[x, y] = pixels[index + 2];
@@ -169,6 +170,7 @@ namespace BYTES.NET.Imaging.API
                     for (int y = 0; y < height; y++)
                     {
                         int index = (y * width + x) * 3;
+
                         blueValues[x, y] = pixels[index];
                         greenValues[x, y] = pixels[index + 1];
                         redValues[x, y] = pixels[index + 2];
@@ -202,6 +204,7 @@ namespace BYTES.NET.Imaging.API
         {
             T[] pixels = new T[source.PixelWidth * source.PixelHeight * channels];
             int stride = (source.PixelWidth * source.Format.BitsPerPixel + 7) / 8;
+
             source.CopyPixels(pixels, stride, 0);
             return pixels;
         }

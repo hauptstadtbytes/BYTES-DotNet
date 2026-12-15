@@ -41,7 +41,7 @@ namespace BYTES.NET.Imaging.Helpers
         /// method for converting 'BitmapImage' to byte[]
         /// </summary>
         /// <param name="srcData"></param>
-        public static byte[]? ToByteArray(this BitmapImage srcData)
+        public static byte[] ToByte(this BitmapImage srcData)
         {
             try
             {

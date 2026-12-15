@@ -4,72 +4,64 @@ using System.Linq;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows;
 using System.Drawing;
 using System.Drawing.Imaging;
-using BYTES.NET.Imaging.API;
+using BYTES.NET.Imaging.Helpers;
 
 namespace BYTES.NET.Imaging.Tests;
 
 [TestClass]
 public class TestHelpers
 {
+    #region tests
+
     [TestMethod]
-    public void TestCastBitmapToByte()
+    public void TestBitmapToByte()
     {
         using (Bitmap source = CreateTestBitmap())
         {
-            byte[] result = Helpers.CastBitmapToByte(source);
-
-            Assert.IsNotNull(result);
-            CollectionAssert.AreEqual(new byte[] { 0x42, 0x4D }, result.Take(2).ToArray());
+            AssertSameAsTestBitmap(source.ToByte());
         }
     }
 
     [TestMethod]
-    public void TestCastByteToBitmap()
+    public void TestByteToBitmap()
     {
-        using (Bitmap result = Helpers.CastByteToBitmap(CreateBytes()))
+        using (Bitmap result = CreateBytes().ToBitmap())
         {
             AssertSameAsTestBitmap(result);
         }
     }
 
     [TestMethod]
-    public void TestCastImageToByte()
+    public void TestImageToByte()
     {
-        using (Bitmap source = CreateTestBitmap())
+        using (Bitmap bitmap = CreateTestBitmap())
         {
-            byte[] result = Helpers.CastImageToByte(source);
-
-            Assert.IsNotNull(result);
-            CollectionAssert.AreEqual(
-                new byte[] { 0x89, 0x50, 0x4E, 0x47 }, result.Take(4).ToArray());
+            Image source = bitmap;   // statischer Typ Image -> Image-Überladung
+            AssertSameAsTestBitmap(source.ToByte());
         }
     }
 
     [TestMethod]
-    public void TestCastByteToImage()
+    public void TestByteToImage()
     {
-        using (Image result = Helpers.CastByteToImage(CreateBytes()))
+        using (Image result = CreateBytes().ToImage())
         {
             AssertSameAsTestBitmap(result as Bitmap);
         }
     }
 
     [TestMethod]
-    public void TestCastByteToBitmapImage()
+    public void TestByteToBitmapImage()
     {
-        AssertSameAsTestBitmap(Helpers.CastByteToBitmapImage(CreateBytes()));
+        AssertSameAsTestBitmap(CreateBytes().ToBitmapImage());
     }
 
     [TestMethod]
-    public void TestCastBitmapImageToByte()
+    public void TestBitmapImageToByte()
     {
-        byte[] result = Helpers.CastBitmapImageToByte(CreateTestBitmapImage());
+        byte[] result = CreateTestBitmapImage().ToByte();
 
         Assert.IsNotNull(result);
         using (MemoryStream stream = new MemoryStream(result))
@@ -80,36 +72,36 @@ public class TestHelpers
     }
 
     [TestMethod]
-    public void TestCastBitmapImageToBitmap()
+    public void TestBitmapImageToBitmap()
     {
-        using (Bitmap result = Helpers.CastBitmapImageToBitmap(CreateTestBitmapImage()))
+        using (Bitmap result = CreateTestBitmapImage().ToBitmap())
         {
             AssertSameAsTestBitmap(result);
         }
     }
 
     [TestMethod]
-    public void TestCastBitmapToBitmapImage()
+    public void TestBitmapToBitmapImage()
     {
         using (Bitmap source = CreateTestBitmap())
         {
-            AssertSameAsTestBitmap(Helpers.CastBitmapToBitmapImage(source));
+            AssertSameAsTestBitmap(source.ToBitmapImage());
         }
     }
 
     [TestMethod]
-    public void TestCastBitmapToBitmapSource()
+    public void TestBitmapToBitmapSource()
     {
         using (Bitmap source = CreateTestBitmap())
         {
-            AssertSameAsTestBitmap(Helpers.CastBitmapToBitmapSource(source));
+            AssertSameAsTestBitmap(source.ToBitmapSource());
         }
     }
 
     [TestMethod]
-    public void TestCastBitmapSourceToBitmap()
+    public void TestBitmapSourceToBitmap()
     {
-        using (Bitmap result = Helpers.CastBitmapSourceToBitmap(CreateTestBitmapImage()))
+        using (Bitmap result = CreateTestBitmapImage().ToBitmap())
         {
             AssertSameAsTestBitmap(result);
         }
@@ -120,24 +112,26 @@ public class TestHelpers
     {
         byte[] invalid = { 1, 2, 3, 4 };
 
-        Assert.IsNull(Helpers.CastByteToBitmap(invalid));
-        Assert.IsNull(Helpers.CastByteToImage(invalid));
-        Assert.IsNull(Helpers.CastByteToBitmapImage(invalid));
+        Assert.IsNull(invalid.ToBitmap());
+        Assert.IsNull(invalid.ToImage());
+        Assert.IsNull(invalid.ToBitmapImage());
     }
 
     [TestMethod]
     public void TestNull()
-    {
-        Assert.IsNull(Helpers.CastBitmapToByte(null));
-        Assert.IsNull(Helpers.CastByteToBitmap(null));
-        Assert.IsNull(Helpers.CastImageToByte(null));
-        Assert.IsNull(Helpers.CastByteToImage(null));
-        Assert.IsNull(Helpers.CastBitmapImageToByte(null));
-        Assert.IsNull(Helpers.CastBitmapImageToBitmap(null));
-        Assert.IsNull(Helpers.CastBitmapToBitmapImage(null));
-        Assert.IsNull(Helpers.CastBitmapToBitmapSource(null));
-        Assert.IsNull(Helpers.CastBitmapSourceToBitmap(null));
+    { 
+        Assert.IsNull(((Bitmap) null).ToByte());
+        Assert.IsNull(((byte[]) null).ToBitmap());
+        Assert.IsNull(((Image) null).ToByte());
+        Assert.IsNull(((byte[]) null).ToImage());
+        Assert.IsNull(((BitmapImage) null).ToByte());
+        Assert.IsNull(((BitmapImage) null).ToBitmap());
+        Assert.IsNull(((Bitmap) null).ToBitmapImage());  
+        Assert.IsNull(((Bitmap) null).ToBitmapSource());   
+        Assert.IsNull(((BitmapSource) null).ToBitmap());
     }
+
+    #endregion
 
 
 
@@ -217,6 +211,18 @@ public class TestHelpers
             {
                 AssertSameAsTestBitmap(bitmap);
             }
+        }
+    }
+
+    private static void AssertSameAsTestBitmap(byte[] actual)
+    {
+        Assert.IsNotNull(actual, "Conversion returned null");
+        Assert.IsTrue(actual.Length > 0, "Byte array is empty");
+
+        using (MemoryStream stream = new MemoryStream(actual))
+        using (Bitmap decoded = new Bitmap(stream))
+        {
+            AssertSameAsTestBitmap(decoded);
         }
     }
 

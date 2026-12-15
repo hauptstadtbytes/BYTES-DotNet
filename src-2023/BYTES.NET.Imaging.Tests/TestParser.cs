@@ -10,7 +10,6 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Drawing;
 using System.Drawing.Imaging;
-using BYTES.NET.Imaging;
 using BYTES.NET.Imaging.API;
 
 namespace BYTES.NET.Imaging.Tests;

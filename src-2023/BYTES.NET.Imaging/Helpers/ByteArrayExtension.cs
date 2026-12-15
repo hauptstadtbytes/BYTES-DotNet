@@ -61,7 +61,7 @@ namespace BYTES.NET.Imaging.Helpers
         /// </summary>
         /// <param name="srcData"></param>
         /// <remarks>based on the article found at 'http://dotnet-snippets.de/snippet/bytearray-to-image-image-to-bytearray/677'</remarks>
-        public static Image CastByteToImage(byte[] srcData)
+        public static Image ToImage(this byte[] srcData)
         {
             try
             {

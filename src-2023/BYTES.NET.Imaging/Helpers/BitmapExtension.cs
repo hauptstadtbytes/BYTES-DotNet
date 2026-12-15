@@ -13,7 +13,7 @@ namespace BYTES.NET.Imaging.Helpers
     public static class BitmapExtension
     {
         /// <summary>
-        /// method for converting a 'Bitmap' to byte[]
+        /// method for converting a 'System.Drawing.Bitmap' to byte[]
         /// </summary>
         /// <param name="srcData"></param>
         /// <returns></returns>
