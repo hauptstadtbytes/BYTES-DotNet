@@ -1,5 +1,5 @@
 # Images
-Our Imaging namespace supports two types of images: *grayscale* and *RGB*. Both inherit from 
+Our Imaging namespace supports two types of images: *grayscale* and *RGB*. Both inherit from the IImage interface.
 
 # GraylevelImage
 The basis for saving images as matrices. It implements the IImage interface and saves

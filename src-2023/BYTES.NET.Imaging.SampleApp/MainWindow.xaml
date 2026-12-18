@@ -5,16 +5,31 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:BYTES.NET.Imaging.SampleApp"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <DockPanel Margin="8">
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+        Title="MainWindow" Height="720" Width="1280">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </Window.Resources>
+    
+    <DockPanel Margin="10">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
             <Button Content="Load image" Command="{Binding Commands[Load]}" Padding="12,4"/>
             <ComboBox ItemsSource="{Binding Images}"
                       SelectedItem="{Binding SelectedImage}"
                       DisplayMemberPath="Name"
-                      Width="260" Margin="8,0,0,0"/>
+                      Width="250" Margin="10,0,0,0"
+                      VerticalContentAlignment="Center"/>
             <TextBlock Text="{Binding SourceFormat, StringFormat='Pixel format: {0}'}"
-           VerticalAlignment="Center" Margin="12,0,0,0"/>
+                VerticalAlignment="Center" Margin="10,0,0,0"/>
+            <StackPanel Orientation="Horizontal" Margin="10,0,0,0"
+                    Visibility="{Binding IsGrayscale, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="Threshold:" VerticalAlignment="Center"/>
+                <TextBox Width="60" Margin="4,0,0,0" VerticalContentAlignment="Center"
+                    Text="{Binding Threshold, UpdateSourceTrigger=PropertyChanged}"/>
+                <Button Content="Apply" Command="{Binding Commands[Threshold]}"
+                    Padding="12,4" Margin="8,0,0,0"/>
+                <CheckBox Margin="10" Content="Display Overlay" IsChecked="{Binding ShowOverlay}"></CheckBox>
+            </StackPanel>
         </StackPanel>
 
         <Grid>
@@ -25,21 +40,32 @@
             </Grid.ColumnDefinitions>
 
             <Border BorderBrush="Gray" BorderThickness="1">
-                <Image Source="{Binding DisplayImage}"
-                       Stretch="Uniform"
-                       RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+                <Border BorderBrush="Gray" BorderThickness="1">
+                    <Grid RenderOptions.BitmapScalingMode="NearestNeighbor">
+                        <Image Source="{Binding DisplayImage}" Stretch="Uniform"/>
+                        <Image Source="{Binding OverlayImage}" Stretch="Uniform"
+               Opacity="0.5" IsHitTestVisible="False"/>
+                    </Grid>
+                </Border>
             </Border>
 
             <DataGrid Grid.Column="2"
-              ItemsSource="{Binding Values}"
-              IsReadOnly="True"
-              HeadersVisibility="None"
-              CanUserSortColumns="False"
-              CanUserReorderColumns="False"
-              EnableRowVirtualization="True"
-              EnableColumnVirtualization="True"
-              VirtualizingPanel.VirtualizationMode="Recycling"
-              />
+                      ItemsSource="{Binding Values}"
+                      HorizontalAlignment="Left" VerticalAlignment="Top"
+                      FontSize="15" RowHeight="28"
+                      MinColumnWidth="44" ColumnWidth="SizeToCells"
+                    
+                      GridLinesVisibility="All"
+                      HorizontalGridLinesBrush="#DDD" VerticalGridLinesBrush="#DDD"
+                      IsReadOnly="True"
+                      HeadersVisibility="None"
+                      CanUserAddRows="False"
+                      CanUserResizeRows="False"
+                      CanUserSortColumns="False"
+                      CanUserReorderColumns="False"
+                      EnableRowVirtualization="True"
+                      EnableColumnVirtualization="True"
+                      VirtualizingPanel.VirtualizationMode="Recycling"/>
         </Grid>
     </DockPanel>
 </Window>

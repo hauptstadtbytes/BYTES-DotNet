@@ -11,7 +11,7 @@
 		<IsPackable>false</IsPackable>
 		<IsTestProject>true</IsTestProject>
 		<UseWPF>true</UseWPF>
-		 <UseWindowsForms>true</UseWindowsForms>		
+		<UseWindowsForms>true</UseWindowsForms>		
 
 		<!-- add the metadata required for nuget packaging (see also 'https://kaylumah.nl/2021/03/27/set-nuget-metadata-via-msbuild.html') -->
 		<Description>A generic framework for rapid prototyping and software development</Description>

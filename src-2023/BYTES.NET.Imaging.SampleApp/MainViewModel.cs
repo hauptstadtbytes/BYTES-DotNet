@@ -8,7 +8,6 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
 using BYTES.NET.Imaging.API;
-using BYTES.NET.WPF;
 using BYTES.NET.WPF.MVVM;
 
 namespace BYTES.NET.Imaging.SampleApp
@@ -21,16 +20,19 @@ namespace BYTES.NET.Imaging.SampleApp
         #region private properties
 
         private IImage _selectedImage;
+        private BitmapSource _overlayImage;
         private BitmapSource _displayImage;
-        private DataView _values;
-        private string _sourceFormat;
 
+        private DataView _values;
+
+        private string _sourceFormat;
+        private int _threshold;
+        
         #endregion
 
 
         #region public properties
 
-        // create a "collection" of images. save images in a format that can be observed and trigger events
         public ObservableCollection<IImage> Images { get; } = new();
 
         public IImage SelectedImage
@@ -38,7 +40,6 @@ namespace BYTES.NET.Imaging.SampleApp
             get => _selectedImage;
             set
             {
-                // when image set, update the window
                 _selectedImage = value;
                 OnPropertyChanged();
                 Update();
@@ -51,9 +52,12 @@ namespace BYTES.NET.Imaging.SampleApp
             private set { _displayImage = value; OnPropertyChanged(); }
         }
 
-        /// <summary>
-        /// Display the parsed image as a matrix
-        /// </summary>
+        public BitmapSource OverlayImage
+        {
+            get => _overlayImage;
+            private set { _overlayImage = value; OnPropertyChanged(); }
+        }
+
         public DataView Values
         {
             get => _values;
@@ -66,6 +70,14 @@ namespace BYTES.NET.Imaging.SampleApp
             private set { _sourceFormat = value; OnPropertyChanged(); }
         }
 
+        public int Threshold
+        {
+            get => _threshold;
+            set { _threshold = value; OnPropertyChanged(); }
+        }
+
+        public bool IsGrayscale => SelectedImage is GraylevelImage;
+
         #endregion
 
 
@@ -73,8 +85,8 @@ namespace BYTES.NET.Imaging.SampleApp
 
         public MainViewModel()
         {
-            // give the view the commands it can call
             Commands["Load"] = new ViewModelRelayCommand(Load);
+            Commands["Threshold"] = new ViewModelRelayCommand(ApplyThreshold);
         }
 
         #endregion
@@ -82,7 +94,6 @@ namespace BYTES.NET.Imaging.SampleApp
 
         #region private methods
 
-        // command that can be called via view
         private void Load()
         {
             Microsoft.Win32.OpenFileDialog dialog = new Microsoft.Win32.OpenFileDialog
@@ -99,9 +110,7 @@ namespace BYTES.NET.Imaging.SampleApp
 
             using (FileStream stream = File.OpenRead(dialog.FileName))
             {
-                BitmapDecoder decoder = BitmapDecoder.Create(stream, 
-                    BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
-
+                BitmapDecoder decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
                 SourceFormat = string.Join(", ", decoder.Frames.Select(f => f.Format.ToString()).Distinct());
             }
 
@@ -115,7 +124,65 @@ namespace BYTES.NET.Imaging.SampleApp
             SelectedImage = Images.FirstOrDefault();
         }
 
-        
+        private void ApplyThreshold()
+        {
+            if (SelectedImage is not GraylevelImage gray)
+            {
+                return;
+            }
+
+            if (ShowOverlay)
+            {
+                UpdateOverlay();
+            }
+            else
+            {
+                ShowOverlay = true;
+            }
+        }
+
+        private void UpdateOverlay()
+        {
+            if (ShowOverlay && SelectedImage is GraylevelImage gray)
+            {
+                bool[,] mask = GraylevelImage.Thresholding(gray, Threshold);
+                OverlayImage = CreateOverlay(mask, Colors.Red);
+            }
+            else
+            {
+                OverlayImage = null;
+            }
+        }
+
+        private static BitmapSource CreateOverlay(bool[,] mask, Color color)
+        {
+            int w = mask.GetLength(0);
+            int h = mask.GetLength(1);
+            int stride = w * 4;
+            byte[] pixels = new byte[h * stride];  
+
+            for (int row = 0; row < h; row++)
+            {
+                for (int col = 0; col < w; col++)
+                {
+                    if (!mask[col, row])
+                    {
+                        continue;
+                    }
+
+                    int i = row * stride + col * 4;
+                    pixels[i] = color.B;
+                    pixels[i + 1] = color.G;
+                    pixels[i + 2] = color.R;
+                    pixels[i + 3] = 255;
+                }
+            }
+
+            BitmapSource bmp = BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgra32, null, pixels, stride);
+            bmp.Freeze();
+            return bmp;
+        }
+
         private void Update()
         {
             if (SelectedImage is GraylevelImage gray)
@@ -133,6 +200,9 @@ namespace BYTES.NET.Imaging.SampleApp
                 DisplayImage = null;
                 Values = null;
             }
+
+            UpdateOverlay();
+            OnPropertyChanged(nameof(IsGrayscale));
         }
 
         private static BitmapSource ToBitmap(int[,] v)
@@ -155,11 +225,9 @@ namespace BYTES.NET.Imaging.SampleApp
             return bitmap;
         }
 
-
-        // DataGrid can't bind to int[,], so build a table: row id first, then one column per image column
         private static DataView ToTable(int[,] v)
         {
-            const int limit = 100; // lower this if loading is still too slow
+            const int limit = 100;
             int cols = System.Math.Min(v.GetLength(0), limit);
             int rows = System.Math.Min(v.GetLength(1), limit);
 
@@ -187,12 +255,11 @@ namespace BYTES.NET.Imaging.SampleApp
 
         private static DataView ToTable(BitmapSource bitmap)
         {
-            // force a known layout: 3 bytes per pixel in the order R, G, B
             BitmapSource rgb24 = new FormatConvertedBitmap(bitmap, PixelFormats.Rgb24, null, 0);
 
             int width = rgb24.PixelWidth;
             int height = rgb24.PixelHeight;
-            int stride = width * 3; // bytes per image row
+            int stride = width * 3;
 
             byte[] pixels = new byte[stride * height];
             rgb24.CopyPixels(pixels, stride, 0);
@@ -220,5 +287,18 @@ namespace BYTES.NET.Imaging.SampleApp
             return table.DefaultView;
         }
         #endregion
+
+        private bool _showOverlay;
+        public bool ShowOverlay
+        {
+            get => _showOverlay;
+            set
+            {
+                if (_showOverlay == value) return;
+                _showOverlay = value;
+                OnPropertyChanged();
+                UpdateOverlay();
+            }
+        }
     }
 }
