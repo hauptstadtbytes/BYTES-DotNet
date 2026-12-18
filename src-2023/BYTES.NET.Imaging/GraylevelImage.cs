@@ -82,70 +82,6 @@ namespace BYTES.NET.Imaging
         #region public methods
 
         /// <summary>
-        /// method returning a binary sample image
-        /// </summary>
-        /// <returns></returns>
-        public static GraylevelImage SampleBinary()
-        {
-            int counter = 0;
-
-            int[,] values = new int[99, 99];
-
-            for (int col = 0; col <= 99; col += 1)
-            {
-                for (int row = 0; row <= 99; row += 1)
-                {
-                    counter += 1;
-
-                    if (counter % 4 == 0)
-                        values[col, row] = 1;
-                    else
-                        values[col, row] = 0;
-                }
-            }
-
-            return new GraylevelImage(values);
-        }
-
-        /// <summary>
-        /// method returning an 8-bit sample image
-        /// </summary>
-        /// <returns></returns>
-        public static GraylevelImage Sample8Bit()
-        {
-            int[,] values = new int[16, 16];
-
-            for (int col = 0; col <= 16; col += 1)
-            {
-                for (int row = 0; row <= 16; row += 1)
-                {
-                   values[col, row] = col * row;
-                }
-            }
-
-            return new GraylevelImage(values);
-        }
-
-        /// <summary>
-        /// method returning a 16-bit sample image
-        /// </summary>
-        /// <returns></returns>
-        public static GraylevelImage Sample16Bit()
-        {
-            int[,] values = new int[255, 255];
-
-            for (int col = 0; col <= 255; col += 1)
-            {
-                for (int row = 0; row <= 255; row += 1)
-                {
-                    values[col, row] = col * row;
-                }
-            }
-
-            return new GraylevelImage(values);
-        }
-
-        /// <summary>
         /// method returning the BitmapSource for displaying the image
         /// </summary>
         /// <returns></returns>
@@ -185,6 +121,130 @@ namespace BYTES.NET.Imaging
             }
 
             return BitmapSource.Create(this.Width, this.Height, 0, 0, imgFormat, null, bits, stride);
+        }
+
+        /// <summary>
+        /// calculates which pixels are above or below the threshold
+        /// </summary>
+        /// <param name="image"></param>
+        /// <returns> 
+        /// a dictionary of the pixels in connection to the threshold, given by coordinates (x,y) 
+        /// </returns>
+        public static bool[,] Thresholding(GraylevelImage image, int threshold)
+        {
+            // iterate over all pixels
+            int[,] values = image.Values;
+
+            bool[,] pixels = new bool[image.Width, image.Height];
+
+            for(int col = 0; col < image.Width; col++)
+            {
+                for(int row = 0; row < image.Height; row++)
+                {
+                    if (values[col, row] <= threshold)
+                    {
+                        pixels[col, row] = false;
+                    }
+                    else
+                    {
+                        pixels[col, row] = true;
+                    }
+                }
+            }
+
+            return pixels;
+        }
+
+        public static BitmapSource CreateOverlay(bool[,] thresholdMatrix)
+        {
+            int height = thresholdMatrix.GetLength(0);
+            int width = thresholdMatrix.GetLength(1);
+            int stride = width;
+            var pixels = new byte[height * stride];
+
+            for (int y = 0; y < height; y++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    if (thresholdMatrix[y, x])
+                    {
+                        pixels[y * stride + x] = 255;
+                    }
+                }
+            }
+                
+            var bmp = BitmapSource.Create(width, height, 96, 96, PixelFormats.BlackWhite, null, pixels, stride);
+            bmp.Freeze();
+            return bmp;
+        }
+
+        #endregion
+
+
+        #region public sample methods
+
+        /// <summary>
+        /// method returning a binary sample image
+        /// </summary>
+        /// <returns></returns>
+        public static GraylevelImage SampleBinary()
+        {
+            int counter = 0;
+
+            int[,] values = new int[99, 99];
+
+            for (int col = 0; col < 99; col += 1)
+            {
+                for (int row = 0; row < 99; row += 1)
+                {
+                    counter += 1;
+
+                    if (counter % 4 == 0)
+                        values[col, row] = 1;
+                    else
+                        values[col, row] = 0;
+                }
+            }
+
+            return new GraylevelImage(values);
+        }
+
+        /// <summary>
+        /// method returning an 8-bit sample image
+        /// </summary>
+        /// <returns></returns>
+        public static GraylevelImage Sample8Bit()
+        {
+            int[,] values = new int[16, 16];
+
+            for (int col = 0; col < 16; col += 1)
+            {
+                for (int row = 0; row < 16; row += 1)
+                {
+                    values[col, row] = col * row;
+                }
+            }
+
+            return new GraylevelImage(values);
+        }
+
+        /// <summary>
+        /// method returning a 16-bit sample image
+        /// </summary>
+        /// <returns></returns>
+        public static GraylevelImage Sample16Bit()
+        {
+            int[,] values = new int[255, 255];
+
+            for (int col = 0; col < 255; col += 1)
+            {
+                for (int row = 0; row < 255; row += 1)
+                {
+                    values[col, row] = col * row;
+                }
+            }
+
+            return new GraylevelImage(values);
         }
 
         #endregion

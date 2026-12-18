@@ -76,6 +76,7 @@ namespace BYTES.NET.Imaging
             while (true)
             {
                 numPaddingBytes = stride % 4;
+
                 if ((stride % 4) == 0)
                 {
                     break;
